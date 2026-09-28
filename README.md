@@ -1,7 +1,7 @@
 # epiDELOtools
 
 <p align="center">
-  <img src="images/epiOCT2.jpg" width="800">
+  <img src="images/epiOCT3.jpg" width="800">
 </p>
 
 
