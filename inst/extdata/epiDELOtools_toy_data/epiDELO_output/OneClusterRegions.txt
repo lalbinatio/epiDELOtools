@@ -1,0 +1,3 @@
+seqnames	start	end	width	strand	nCluster	minReadsPerCluster	medianReadsPerCluster
+chr1	3067386	3071367	3982	*	1	36	36
+chr2	3500001	3501500	1500	*	1	32	32

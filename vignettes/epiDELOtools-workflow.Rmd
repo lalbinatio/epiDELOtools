@@ -1,0 +1,453 @@
+---
+title: "A typical epiDELO downstream analysis"
+author: "Leone Albinati"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    number_sections: true
+vignette: >
+  %\VignetteIndexEntry{A typical epiDELO downstream analysis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+```
+
+# Overview
+
+`epiDELOtools` provides helper functions for downstream analysis of epiDELO
+outputs. This vignette illustrates a typical workflow using the synthetic
+example data distributed with the package.
+
+The workflow covers:
+
+1. setting the epiDELO output directory;
+2. reading variable CpGs and deconvoluted regions;
+3. annotating CpGs with external genomic tracks;
+4. assigning CpGs to epiDELO regions;
+5. adding external methylation measurements by exact genomic position;
+6. summarizing annotation coverage across epiDELO regions;
+7. summarizing variable-CpG methylation within regions.
+
+All data used below are artificial and have no biological interpretation.
+
+```{r load-package}
+library(epiDELOtools)
+```
+
+# Locate the example data
+
+The package ships with a small synthetic dataset under `inst/extdata`. After
+installation, it can be located with `system.file()`.
+
+```{r locate-data}
+toy_dir <- system.file(
+  "extdata",
+  "epiDELOtools_toy_data",
+  package = "epiDELOtools"
+)
+
+if (!nzchar(toy_dir)) {
+  stop(
+    "Synthetic example data were not found in the installed epiDELOtools package."
+  )
+}
+
+epidelo_dir <- file.path(toy_dir, "epiDELO_output")
+chromatin_dir <- file.path(toy_dir, "chromatin_states")
+wgbs_dir <- file.path(toy_dir, "WGBS")
+
+toy_dir
+```
+
+The example data are organized as:
+
+```text
+epiDELOtools_toy_data/
+├── epiDELO_output/
+│   ├── shortreads_variable.vcf
+│   ├── MultiClusterRegions_ARI.txt
+│   └── OneClusterRegions.txt
+├── chromatin_states/
+│   └── *.bed
+└── WGBS/
+    ├── WGBS_toy.tsv
+    └── barcode_samples.txt
+```
+
+# Set the epiDELO output directory
+
+`set_epidelo_path()` stores the epiDELO output directory for the current R
+session. Functions such as `read_variable_pos()` and `read_regions()` can then
+use this path automatically.
+
+```{r set-path}
+set_epidelo_path(epidelo_dir)
+```
+
+The currently stored path can be retrieved with:
+
+```{r get-path}
+get_epidelo_path()
+```
+
+An explicit `path =` argument can always be supplied instead. When present, it
+takes precedence over the stored path.
+
+# Read the main epiDELO outputs
+
+## Variable CpGs
+
+`read_variable_pos()` locates the epiDELO short-read VCF, extracts `DP` and
+`AC` from the VCF `INFO` field, and calculates methylation as:
+
+\[
+\mathrm{methylation} = \frac{DP - AC}{DP}.
+\]
+
+```{r read-variable}
+variable <- read_variable_pos()
+
+head(variable)
+```
+
+The returned object contains:
+
+- `CHROM`: chromosome;
+- `POS`: genomic CpG position;
+- `id`: identifier in the form `CHROM:POS`;
+- `methylation`: epiDELO methylation estimate.
+
+## Deconvoluted regions
+
+`read_regions()` reads `MultiClusterRegions_ARI.txt` and, by default,
+`OneClusterRegions.txt`.
+
+```{r read-regions}
+regions <- read_regions()
+
+regions
+```
+
+The function standardizes the genomic coordinates, adds a `region_id` of the
+form `seqnames:start`, and removes the internal `combination` column.
+
+To retain only multi-cluster regions:
+
+```{r read-multi}
+regions_multi <- read_regions(include_mono = FALSE)
+
+regions_multi
+```
+
+# Annotate variable CpGs with chromatin states
+
+`annotate_overlaps()` adds information from one or more genomic annotation
+tracks based on genomic overlap.
+
+The synthetic chromatin-state files are headerless, four-column BED files:
+
+```text
+chromosome    start    end    state
+```
+
+Because BED start coordinates are 0-based, `bed = TRUE` is used to shift the
+annotation start by +1 before overlap.
+
+For single-base CpG positions, the same coordinate column is supplied as both
+start and end:
+
+```r
+pos_colnames = c("CHROM", "POS", "POS")
+```
+
+Here, all MCL and NBC chromatin-state replicates are added in a single call.
+
+```{r annotate-chromatin}
+summary <- annotate_overlaps(
+  positions_df = variable,
+  folder = chromatin_dir,
+  pattern = "MCL007|MCL6902|MCL817|NBCB",
+  pos_colnames = c("CHROM", "POS", "POS"),
+  bed = TRUE,
+  has_colnames = FALSE
+)
+
+head(summary)
+```
+
+# Assign CpGs to epiDELO regions
+
+The same overlap function can be used to assign each variable CpG to its
+corresponding epiDELO region.
+
+```{r assign-regions}
+summary <- annotate_overlaps(
+  positions_df = summary,
+  objects = regions,
+  pos_colnames = c("CHROM", "POS", "POS")
+)
+
+head(summary)
+```
+
+For example, regions can then be grouped by their number of inferred
+methylation clusters:
+
+```{r region-groups}
+summary$group <- ifelse(
+  is.na(summary$nCluster),
+  NA_character_,
+  ifelse(
+    summary$nCluster == 1,
+    "group1",
+    ifelse(
+      summary$nCluster == 2,
+      "group2",
+      "group3"
+    )
+  )
+)
+
+table(summary$group, useNA = "ifany")
+```
+
+# Add WGBS methylation by exact genomic position
+
+`add_bulk_data()` is intended for exact coordinate matching rather than
+interval overlap.
+
+The synthetic WGBS file contains an object named `meth.final`, matching the
+structure used in the downstream analysis: chromosome and CpG position in the
+first two columns, followed by methylation values for several samples.
+
+```{r load-wgbs}
+meth.final <- utils::read.table(
+  file.path(
+    wgbs_dir,
+    "WGBS_toy.tsv"
+  ),
+  header = TRUE,
+  sep = "\t",
+  check.names = FALSE
+)
+
+head(meth.final)
+```
+
+The WGBS measurements can then be added directly to the CpG-level table:
+
+```{r add-wgbs}
+summary <- add_bulk_data(
+  positions_df = summary,
+  bulk_df = meth.final,
+  pos_colnames = c("CHROM", "POS"),
+  bulk_colnames = c("CHROM", "POS"),
+  suffix = ""
+)
+
+head(summary)
+```
+
+Only exact coordinate matches are transferred. WGBS positions that are absent
+from the epiDELO variable-CpG table are ignored.
+
+# Summarize chromatin-state coverage across epiDELO regions
+
+CpG-level annotation and region-level annotation answer different questions.
+`add_region_fractions()` calculates the fraction of each epiDELO region covered
+by each annotation category.
+
+For example, the fraction of each region assigned to each chromatin state in
+one MCL sample can be calculated as follows:
+
+```{r region-fractions}
+mcl_bed <- file.path(
+  chromatin_dir,
+  "MCL007_12_segments.bed"
+)
+
+regions_mcl_states <- add_region_fractions(
+  regions_df = regions,
+  file = mcl_bed,
+  bed = TRUE,
+  category_col = 4,
+  has_colnames = FALSE,
+  mode = "fraction"
+)
+
+regions_mcl_states
+```
+
+With `category_col = 4`, one fraction column is created per chromatin state.
+`fraction_unmapped` reports the fraction of each region not covered by the
+annotation.
+
+Counts can be returned instead:
+
+```{r region-counts}
+regions_mcl_counts <- add_region_fractions(
+  regions_df = regions,
+  file = mcl_bed,
+  bed = TRUE,
+  category_col = 4,
+  has_colnames = FALSE,
+  mode = "count"
+)
+
+regions_mcl_counts
+```
+
+or together with fractions:
+
+```{r region-both}
+regions_mcl_both <- add_region_fractions(
+  regions_df = regions,
+  file = mcl_bed,
+  bed = TRUE,
+  category_col = 4,
+  has_colnames = FALSE,
+  mode = "both"
+)
+
+regions_mcl_both
+```
+
+> **Fractions versus counts.** Fractions quantify the number of overlapping
+> genomic bases relative to region width. Counts quantify the number of
+> annotation intervals overlapping each region.
+
+# Summarize variable-CpG methylation within regions
+
+`summarize_cpg_methylation()` uses the variable CpGs from the selected epiDELO
+output and calculates, for each region, the fraction of CpGs falling within one
+or more methylation ranges.
+
+For example:
+
+```{r summarize-methylation}
+region_methylation <- summarize_cpg_methylation(
+  regions_df = regions,
+  methylation_ranges = list(
+    low = c(0, 0.25),
+    intermediate = c(0.25, 0.75),
+    high = c(0.75, 1)
+  ),
+  boundary = "lower"
+)
+
+region_methylation
+```
+
+Here, `"lower"` means that each interval includes its lower bound but excludes
+its upper bound. This avoids double assignment at shared boundaries between
+adjacent methylation ranges.
+
+# Choosing between the main integration functions
+
+The main genomic integration functions serve complementary purposes:
+
+| Function | Matching strategy | Typical use |
+|---|---|---|
+| `annotate_overlaps()` | Genomic interval overlap | Assign genomic annotations to CpGs or regions |
+| `add_bulk_data()` | Exact coordinate match | Add measurements for the same CpG or genomic position |
+| `add_region_fractions()` | Base-pair overlap summarized per region | Quantify annotation composition across regions |
+
+A useful rule of thumb is:
+
+- use `annotate_overlaps()` when the question is *what annotation overlaps this position or interval?*;
+- use `add_bulk_data()` when the question is *what measurement exists at exactly this genomic coordinate?*;
+- use `add_region_fractions()` when the question is *what fraction of this region belongs to each annotation category?*.
+
+# A compact complete workflow
+
+The core analysis can therefore be summarized as:
+
+```{r compact-workflow, eval=FALSE}
+library(epiDELOtools)
+
+toy_dir <- system.file(
+  "extdata",
+  "epiDELOtools_toy_data",
+  package = "epiDELOtools"
+)
+
+set_epidelo_path(
+  file.path(
+    toy_dir,
+    "epiDELO_output"
+  )
+)
+
+variable <- read_variable_pos()
+regions <- read_regions()
+
+variable <- annotate_overlaps(
+  positions_df = variable,
+  files = file.path(
+    toy_dir,
+    "chromatin_states",
+    "MCL007_12_segments.bed"
+  ),
+  pos_colnames = c("CHROM", "POS", "POS"),
+  bed = TRUE,
+  has_colnames = FALSE
+)
+
+meth.final <- utils::read.table(
+  file.path(
+    toy_dir,
+    "WGBS",
+    "WGBS_toy.tsv"
+  ),
+  header = TRUE,
+  sep = "\t",
+  check.names = FALSE
+)
+
+variable <- add_bulk_data(
+  positions_df = variable,
+  bulk_df = meth.final,
+  pos_colnames = c("CHROM", "POS"),
+  bulk_colnames = c("CHROM", "POS")
+)
+
+regions <- add_region_fractions(
+  regions_df = regions,
+  file = file.path(
+    toy_dir,
+    "chromatin_states",
+    "MCL007_12_segments.bed"
+  ),
+  bed = TRUE,
+  category_col = 4,
+  has_colnames = FALSE
+)
+```
+
+# Further analyses
+
+`epiDELOtools` also provides functions for integrating and summarizing Modkit
+methylation:
+
+- `add_modkit_methylation()`;
+- `summarize_modkit_methylation()`.
+
+These are not covered in this introductory vignette because they require a
+Modkit pileup input and are better suited to a dedicated long-read methylation
+workflow.
+
+# Session information
+
+Recording the R and package versions used is useful for reproducibility.
+
+```{r session-info}
+sessionInfo()
+```

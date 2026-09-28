@@ -1,0 +1,54 @@
+##fileformat=VCFv4.2
+##FILTER=<ID=PASS,Description="All filters passed">
+##reference=file://GRCh38.primary_assembly.genome.fa.gz
+##contig=<ID=chr1>
+##contig=<ID=chr2>
+##contig=<ID=chr3>
+##contig=<ID=chr4>
+##contig=<ID=chr5>
+##contig=<ID=chr6>
+##contig=<ID=chr7>
+##contig=<ID=chr8>
+##contig=<ID=chr9>
+##contig=<ID=chr10>
+##contig=<ID=chr11>
+##contig=<ID=chr12>
+##contig=<ID=chr13>
+##contig=<ID=chr14>
+##contig=<ID=chr15>
+##contig=<ID=chr16>
+##contig=<ID=chr17>
+##contig=<ID=chr18>
+##contig=<ID=chr19>
+##contig=<ID=chr20>
+##contig=<ID=chr21>
+##contig=<ID=chr22>
+##contig=<ID=chrX>
+##contig=<ID=chrY>
+##contig=<ID=chrM>
+##INFO=<ID=DP,Number=1,Type=Integer,Description="Read depth">
+##INFO=<ID=AC,Number=A,Type=Integer,Description="Alternate allele counts">
+##FORMAT=<ID=DP,Number=1,Type=Integer,Description="Read depth">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	MIX
+chr1	958965	.	C	T	*	.	DP=12;AC=5	GT:DP	1|0:12
+chr1	959042	.	C	T	*	.	DP=13;AC=4	GT:DP	1|0:13
+chr1	959135	.	C	T	*	.	DP=10;AC=3	GT:DP	1|0:10
+chr1	959435	.	C	T	*	.	DP=12;AC=8	GT:DP	1|0:12
+chr1	1246077	.	C	T	*	.	DP=14;AC=5	GT:DP	1|0:14
+chr1	1246200	.	C	T	*	.	DP=16;AC=7	GT:DP	1|0:16
+chr1	1247000	.	C	T	*	.	DP=18;AC=12	GT:DP	1|0:18
+chr1	1247350	.	C	T	*	.	DP=15;AC=10	GT:DP	1|0:15
+chr1	3067386	.	C	T	*	.	DP=20;AC=2	GT:DP	1|0:20
+chr1	3068000	.	C	T	*	.	DP=18;AC=4	GT:DP	1|0:18
+chr1	3069500	.	C	T	*	.	DP=17;AC=5	GT:DP	1|0:17
+chr1	3071000	.	C	T	*	.	DP=16;AC=3	GT:DP	1|0:16
+chr2	2000100	.	C	T	*	.	DP=15;AC=6	GT:DP	1|0:15
+chr2	2000400	.	C	T	*	.	DP=14;AC=7	GT:DP	1|0:14
+chr2	2000900	.	C	T	*	.	DP=13;AC=8	GT:DP	1|0:13
+chr2	2500100	.	C	T	*	.	DP=20;AC=15	GT:DP	1|0:20
+chr2	2500400	.	C	T	*	.	DP=18;AC=10	GT:DP	1|0:18
+chr2	2500900	.	C	T	*	.	DP=16;AC=4	GT:DP	1|0:16
+chr2	3500100	.	C	T	*	.	DP=17;AC=12	GT:DP	1|0:17
+chr2	3500400	.	C	T	*	.	DP=15;AC=8	GT:DP	1|0:15
+chr2	3500900	.	C	T	*	.	DP=14;AC=3	GT:DP	1|0:14
+chr2	3501200	.	C	T	*	.	DP=13;AC=9	GT:DP	1|0:13

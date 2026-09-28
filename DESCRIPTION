@@ -1,0 +1,26 @@
+Package: epiDELOtools
+Title: Utilities for Downstream Analysis of epiDELO Results
+Version: 0.1.0
+Authors@R:
+    person("Leone", "Albinati", role = c("aut", "cre"),
+           email = "your@email.com")
+Description: Utility functions for reading, annotating and integrating
+    epiDELO outputs with genomic annotations, DNA methylation data
+    and Modkit results.
+License: MIT + file LICENSE
+Copyright: 2026 Centre for Genomic Regulation (CRG)
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.2
+Imports:
+    data.table,
+    dplyr,
+    GenomicRanges,
+    IRanges,
+    S4Vectors,
+    stringr
+Suggests:
+    knitr,
+    rmarkdown
+VignetteBuilder: knitr
+

@@ -1,0 +1,11 @@
+Barcode	Sample_code
+G199	S1_toy_1
+G200	S1_toy_2
+G201	S3_toy_1
+G202	S3_toy_2
+G203	NBC_toy_1
+G204	NBC_toy_2
+G205	MBC_toy_1
+G206	MBC_toy_2
+G207	MCL_toy_1
+G208	MCL_toy_2

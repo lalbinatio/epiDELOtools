@@ -1,0 +1,5 @@
+seqnames	start	end	width	strand	nCluster	minReadsPerCluster	medianReadsPerCluster	ARI	combination	covDiffHP	covHP
+chr1	958965	960672	1708	*	2	21	22	1	rvm1_chr1_958931_960737_mergedCluster_38:rvm1_chr1_958931_960737_mergedCluster_41	0.0454545454545454	1
+chr1	1246077	1247402	1326	*	2	15	16	0.140343527440302	rvm2_chr1_1245855_1247451_mergedCluster_26:rvm2_chr1_1245855_1247451_mergedCluster_29	0.481481481481481	0.84375
+chr2	2000001	2001200	1200	*	2	18	20	0.86	rvm3_chr2_1999900_2001300_mergedCluster_12:rvm3_chr2_1999900_2001300_mergedCluster_17	0.22	0.91
+chr2	2500001	2501200	1200	*	3	12	15	0.73	rvm4_chr2_2499900_2501300_mergedCluster_3:rvm4_chr2_2499900_2501300_mergedCluster_7:rvm4_chr2_2499900_2501300_mergedCluster_11	0.35	0.88

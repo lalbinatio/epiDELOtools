@@ -1,0 +1,9 @@
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user
+vignettes/*.html
+vignettes/*.R
+inst/doc
+/doc/
+/Meta/

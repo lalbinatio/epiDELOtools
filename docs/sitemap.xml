@@ -1,0 +1,24 @@
+<urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
+<url><loc>/404.html</loc></url>
+<url><loc>/LICENSE-text.html</loc></url>
+<url><loc>/LICENSE.html</loc></url>
+<url><loc>/articles/epiDELOtools-workflow.html</loc></url>
+<url><loc>/articles/index.html</loc></url>
+<url><loc>/authors.html</loc></url>
+<url><loc>/index.html</loc></url>
+<url><loc>/reference/add_bulk_data.html</loc></url>
+<url><loc>/reference/add_modkit_methylation.html</loc></url>
+<url><loc>/reference/add_region_fractions.html</loc></url>
+<url><loc>/reference/annotate_overlaps.html</loc></url>
+<url><loc>/reference/dot-resolve_columns.html</loc></url>
+<url><loc>/reference/epiDELOtools-package.html</loc></url>
+<url><loc>/reference/get_epidelo_path.html</loc></url>
+<url><loc>/reference/index.html</loc></url>
+<url><loc>/reference/print_octopus.html</loc></url>
+<url><loc>/reference/read_regions.html</loc></url>
+<url><loc>/reference/read_variable_pos.html</loc></url>
+<url><loc>/reference/set_epidelo_path.html</loc></url>
+<url><loc>/reference/summarize_cpg_methylation.html</loc></url>
+<url><loc>/reference/summarize_modkit_methylation.html</loc></url>
+</urlset>
+
