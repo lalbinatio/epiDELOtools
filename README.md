@@ -18,7 +18,7 @@ The package is currently hosted in a private GitHub repository.
 
 ```r
 remotes::install_github(
-  "YOUR_USERNAME/epiDELOtools",
+  "lalbinati/epiDELOtools",
   build_vignettes = TRUE
 )
 ```
